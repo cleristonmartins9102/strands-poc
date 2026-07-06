@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strand Agents - Apresentação Técnica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1b26;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated gradient background - Strand colors */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(215, 58, 73, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(111, 66, 193, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 92, 197, 0.12) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1200px;
+            max-height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            display: none;
+            padding: 40px 60px;
+            min-height: 500px;
+            max-height: calc(90vh - 100px);
+            overflow-y: auto;
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,250,251,0.95) 100%);
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 50%, #005CC5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 120px;
+            height: 6px;
+            background: linear-gradient(90deg, #D73A49, #6F42C1);
+            border-radius: 3px;
+            animation: expandWidth 0.8s ease-out;
+        }
+
+        @keyframes expandWidth {
+            from { width: 0; }
+            to { width: 120px; }
+        }
+
+        h2 {
+            color: #475569;
+            font-size: 1.6em;
+            margin: 15px 0 12px 0;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            color: #64748b;
+            font-size: 1.2em;
+            margin: 18px 0 10px 0;
+            font-weight: 600;
+        }
+
+        p, li {
+            color: #334155;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            color: #92400e;
+            box-shadow: 0 2px 8px rgba(252, 211, 77, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            flex: 1;
+            min-width: 180px;
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 100%);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(215, 58, 73, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(215, 58, 73, 0.4);
+        }
+
+        .stat-box .number {
+            font-size: 2.2em;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .stat-box .label {
+            font-size: 0.95em;
+            opacity: 0.95;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 20px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(248, 250, 252, 0.8) 0%, rgba(241, 245, 249, 0.8) 100%);
+            border-radius: 16px;
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .comparison .arrow {
+            font-size: 3em;
+            background: linear-gradient(135deg, #D73A49, #6F42C1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .column {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid transparent;
+            border-image: linear-gradient(180deg, #6366f1, #8b5cf6) 1;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .column::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #D73A49, #6F42C1);
+        }
+
+        .column:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(215, 58, 73, 0.2);
+        }
+
+        .column h3 {
+            margin-top: 0;
+        }
+
+        ul {
+            margin-left: 0;
+            margin-top: 20px;
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 14px;
+            padding-left: 32px;
+            position: relative;
+            line-height: 1.7;
+        }
+
+        li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #D73A49;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .code-block {
+            background: #282c34;
+            color: #61dafb;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .diagram {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 35px;
+            border-radius: 16px;
+            margin: 30px 0;
+            text-align: center;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 1.05em;
+            line-height: 2;
+            color: #e2e8f0;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagram::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #D73A49, #6F42C1, #005CC5);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .benefit-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 244, 0.95) 100%);
+            padding: 28px;
+            border-radius: 16px;
+            border-left: 5px solid transparent;
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .benefit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #22c55e, #16a34a);
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(34, 197, 94, 0.25);
+        }
+
+        .benefit-card h3 {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 0;
+            font-weight: 700;
+        }
+
+        .tradeoff-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .tradeoff-box {
+            padding: 30px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .tradeoff-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .tradeoff-box.use {
+            background: linear-gradient(135deg, rgba(220, 252, 231, 0.9) 0%, rgba(187, 247, 208, 0.9) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .tradeoff-box.use::before {
+            background: linear-gradient(180deg, #22c55e, #16a34a);
+        }
+
+        .tradeoff-box.use:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(34, 197, 94, 0.2);
+        }
+
+        .tradeoff-box.avoid {
+            background: linear-gradient(135deg, rgba(254, 252, 232, 0.9) 0%, rgba(254, 243, 199, 0.9) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .tradeoff-box.avoid::before {
+            background: linear-gradient(180deg, #f59e0b, #d97706);
+        }
+
+        .tradeoff-box.avoid:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(245, 158, 11, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 45px;
+            background: linear-gradient(135deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .btn {
+            padding: 14px 36px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(215, 58, 73, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(215, 58, 73, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.05em;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 240px;
+            height: 8px;
+            background: rgba(226, 232, 240, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D73A49 0%, #6F42C1 50%, #005CC5 100%);
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 8px rgba(215, 58, 73, 0.4);
+            border-radius: 8px;
+        }
+
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .columns,
+            .tradeoff-section,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1 -->
+        <div class="slide active">
+            <h1>🎯 Strand Agents</h1>
+            <h2>Toolkit Open-Source para Agentes de Produção</h2>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">6.200+</div>
+                    <div class="label">⭐ GitHub Stars</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">Python + TS</div>
+                    <div class="label">SDKs Disponíveis</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">Amazon</div>
+                    <div class="label">Origem: Sistemas de Produção</div>
+                </div>
+            </div>
+
+            <h3>Empresas Usando em Produção:</h3>
+            <ul>
+                <li>Smartsheet</li>
+                <li>Swisscom</li>
+                <li>Eightcap</li>
+                <li>Zafran</li>
+            </ul>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 30 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+            <h1>❌ O Problema</h1>
+            <h2>Desafios de Agentes em Produção</h2>
+
+            <h3>Antes do Strand:</h3>
+            <ul>
+                <li>40+ linhas de código apenas para setup</li>
+                <li>Falta de observabilidade e controle</li>
+                <li>Erros difíceis de prevenir e debugar</li>
+                <li>Prompt engineering não é suficiente</li>
+            </ul>
+
+            <div class="comparison">
+                <div>
+                    <h3 style="color: #dc3545;">❌ Sem Strand</h3>
+                    <p><strong>40+ linhas</strong> setup</p>
+                    <p><strong>82.5%</strong> accuracy</p>
+                    <p><strong>Sem traces</strong></p>
+                </div>
+                <div class="arrow">→</div>
+                <div>
+                    <h3 style="color: #28a745;">✅ Com Strand</h3>
+                    <p><strong>3 linhas</strong> setup</p>
+                    <p><strong>100%</strong> accuracy</p>
+                    <p><strong>Trace automático</strong></p>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 45 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+            <h1>🚀 Inovação Principal</h1>
+            <h2>Steering > Prompting: Controle Estruturado</h2>
+
+            <h3>Lifecycle Hooks para Controle:</h3>
+            <ul>
+                <li><span class="highlight">BeforeToolCallEvent</span>: Valida/cancela execução</li>
+                <li><span class="highlight">AfterToolCallEvent</span>: Log e qualidade</li>
+            </ul>
+
+            <div class="diagram">
+                Tool Call → BeforeHook → Validação → Execução → AfterHook → Steering<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Cancela se inválido&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Feedback estruturado
+            </div>
+
+            <h3>Steering Handlers:</h3>
+            <ul>
+                <li>Feedback estruturado: <em>"adicione WHERE clause"</em></li>
+                <li>vs. prompt genérico: <em>"seja mais cuidadoso"</em></li>
+                <li><strong>Agent recupera de TODOS os erros</strong></li>
+            </ul>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">100%</div>
+                    <div class="label">Steering</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">82.5%</div>
+                    <div class="label">Prompt-only</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">80.8%</div>
+                    <div class="label">Hard-coded</div>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 60 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide">
+            <h1>🏗️ Arquitetura</h1>
+            <h2>Production-Ready</h2>
+
+            <div class="columns">
+                <div class="column">
+                    <h3>🔧 Core Features</h3>
+                    <ul>
+                        <li>Agent Loop com tool calling</li>
+                        <li>Multi-agent (Agent-as-Tool, Swarm)</li>
+                        <li>MCP para knowledge grounding</li>
+                        <li>Structured Output (Pydantic/Zod)</li>
+                    </ul>
+                </div>
+
+                <div class="column">
+                    <h3>📊 Observabilidade</h3>
+                    <ul>
+                        <li>Trace automático de decisões</li>
+                        <li>OpenTelemetry integration</li>
+                        <li>Atributos para monitoring</li>
+                        <li>AWS native (Bedrock, OpenSearch)</li>
+                    </ul>
+                </div>
+
+                <div class="column">
+                    <h3>🎛️ Context Management</h3>
+                    <ul>
+                        <li>SummarizingConversationManager</li>
+                        <li>SlidingWindowConversationManager</li>
+                        <li>Guardrails & Policies</li>
+                        <li>Human-in-the-loop interrupts</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 60 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide">
+            <h1>💎 Benefícios</h1>
+            <h2>Impacto em Produção - Casos Reais</h2>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <h3>⚡ Velocidade de Deploy</h3>
+                    <p><strong>Eightcap:</strong> Produção em <span class="highlight">10 dias</span></p>
+                </div>
+
+                <div class="benefit-card">
+                    <h3>💰 Economia</h3>
+                    <p><strong>Eightcap:</strong> <span class="highlight">$5M</span> savings</p>
+                    <p>MTTR: 30 min → <span class="highlight">45 segundos</span></p>
+                </div>
+
+                <div class="benefit-card">
+                    <h3>🎯 Acurácia</h3>
+                    <p><span class="highlight">100%</span> com steering</p>
+                    <p>vs. 82.5% prompt-only</p>
+                </div>
+
+                <div class="benefit-card">
+                    <h3>🔄 Flexibilidade</h3>
+                    <p>Multi-model (Claude, Bedrock, etc.)</p>
+                    <p>Zero vendor lock-in</p>
+                    <p>Deploy: Lambda, EKS, Fargate, Docker</p>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 45 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide">
+            <h1>⚖️ Tradeoffs</h1>
+            <h2>Quando Usar / Não Usar</h2>
+
+            <div class="tradeoff-section">
+                <div class="tradeoff-box use">
+                    <h3>✅ Use quando:</h3>
+                    <ul>
+                        <li>Precisa agentes em <strong>produção</strong> (não protótipos)</li>
+                        <li>Requer <strong>observabilidade</strong> e controle</li>
+                        <li>Ações sensíveis precisam <strong>validação</strong></li>
+                        <li><strong>Multi-agent</strong> orchestration</li>
+                        <li>Enterprise: <strong>compliance</strong>, auditoria</li>
+                    </ul>
+                </div>
+
+                <div class="tradeoff-box avoid">
+                    <h3>⚠️ Considere alternativas se:</h3>
+                    <ul>
+                        <li>Protótipo rápido sem produção</li>
+                        <li>Single-shot LLM calls simples</li>
+                        <li>Já tem infra custom bem estabelecida</li>
+                        <li>Time pequeno sem expertise Python/TS</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Overhead:</h3>
+            <ul>
+                <li>Curva de aprendizado de hooks/steering</li>
+                <li>Mais abstração que LLM direto</li>
+                <li><strong>Compensa pela robustez e controle</strong></li>
+            </ul>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 40 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide">
+            <h1>🎯 Próximos Passos</h1>
+            <h2>Call to Action</h2>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">🌐</div>
+                    <div class="label">strandsagents.com</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">📦</div>
+                    <div class="label">GitHub: 6.200+ stars</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">📚</div>
+                    <div class="label">Docs completa com exemplos</div>
+                </div>
+            </div>
+
+            <h3>🚀 SDKs Disponíveis:</h3>
+            <ul>
+                <li>Python SDK</li>
+                <li>TypeScript SDK</li>
+            </ul>
+
+            <h3>Use Cases:</h3>
+            <div class="columns">
+                <div class="column">
+                    <h3>Workflow Automation</h3>
+                    <p>Lead classification e routing</p>
+                </div>
+                <div class="column">
+                    <h3>Support Assistants</h3>
+                    <p>Knowledge-grounded customer service</p>
+                </div>
+                <div class="column">
+                    <h3>Research & Operations</h3>
+                    <p>Research agents, security scanning</p>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; font-size: 1.2em; color: #666;">
+                <strong>Tempo: 20 segundos</strong>
+            </p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+
+            <div class="progress">
+                <span id="slideCounter">1 / 7</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let lastUpdate = 0;
+        let isLocalUpdate = false;
+
+        function showSlide(n, fromRemote = false) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            // Update counter
+            document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            // Update progress bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            // Update server state if local change
+            if (!fromRemote) {
+                updateServerState(currentSlide);
+            }
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Update state on server
+        async function updateServerState(slide) {
+            try {
+                await fetch('/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slide, timestamp: Date.now() })
+                });
+            } catch (e) {
+                console.warn('Failed to update state:', e);
+            }
+        }
+
+        // Poll server for state changes
+        async function pollServerState() {
+            try {
+                const response = await fetch('/state');
+                const data = await response.json();
+
+                // Only update if timestamp is newer and slide is different
+                if (data.timestamp > lastUpdate && data.slide !== currentSlide) {
+                    lastUpdate = data.timestamp;
+                    showSlide(data.slide, true);
+                }
+            } catch (e) {
+                console.warn('Failed to poll state:', e);
+            }
+        }
+
+        // Poll every 500ms
+        setInterval(pollServerState, 500);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+        lastUpdate = Date.now();
+    </script>
+</body>
+</html>

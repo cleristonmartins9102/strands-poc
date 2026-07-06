@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strand Agents - Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .card .title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card .desc {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-box p, .info-box li {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        #qrcode {
+            margin: 20px auto;
+            display: inline-block;
+        }
+
+        .url-box {
+            background: #282c34;
+            color: #61dafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 15px 0;
+            font-size: 1.1em;
+            word-break: break-all;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Strand Agents Presentation</h1>
+
+        <div class="status" id="status">
+            ✅ Servidor ativo - Você está conectado!
+        </div>
+
+        <div class="cards">
+            <a href="strand-agents-presentation.html" class="card" target="_blank">
+                <div class="icon">📺</div>
+                <div class="title">Apresentação</div>
+                <div class="desc">Abrir no computador (projetor)</div>
+            </a>
+
+            <a href="strand-agents-remote.html" class="card" target="_blank">
+                <div class="icon">🎮</div>
+                <div class="title">Controle Remoto</div>
+                <div class="desc">Abrir no celular/tablet</div>
+            </a>
+        </div>
+
+        <div class="qr-section">
+            <h2>📱 Escaneie para Controle Remoto</h2>
+            <div id="qrcode"></div>
+            <div class="url-box" id="remoteUrl">Carregando...</div>
+            <p style="color: #666; margin-top: 15px;">
+                Escaneie o QR Code ou digite a URL no celular
+            </p>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Instruções de Uso</h3>
+            <ol>
+                <li><strong>No Computador:</strong> Clique em "Apresentação" ou abra em tela cheia (F11)</li>
+                <li><strong>No Celular:</strong> Escaneie o QR Code acima ou clique em "Controle Remoto"</li>
+                <li><strong>Certifique-se:</strong> Ambos dispositivos estão na mesma rede WiFi</li>
+                <li><strong>Controle:</strong> Use o celular para navegar slides e controlar o timer</li>
+            </ol>
+        </div>
+
+        <div class="info-box">
+            <h3>⌨️ Atalhos de Teclado</h3>
+            <ul>
+                <li><strong>←</strong> / <strong>→</strong> - Navegar entre slides</li>
+                <li><strong>Espaço</strong> - Iniciar/Pausar timer (no controle remoto)</li>
+                <li><strong>R</strong> - Reiniciar apresentação (no controle remoto)</li>
+            </ul>
+        </div>
+
+        <div class="info-box" style="border-left-color: #28a745;">
+            <h3>✨ Features</h3>
+            <ul>
+                <li>🎮 Controle remoto via celular</li>
+                <li>⏱️ Timer invisível para o público</li>
+                <li>📝 Notas de cada slide no controle</li>
+                <li>📊 Barra de progresso</li>
+                <li>🔔 Alertas de tempo</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="strand-agents-presentation.html" class="btn" target="_blank">
+                🚀 Iniciar Apresentação
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        // Get local IP address from backend
+        async function getLocalIP() {
+            try {
+                // Try to get IP from a simple fetch to detect network interface
+                const response = await fetch('/get-ip.json').catch(() => null);
+
+                // Fallback: Use WebRTC to detect local IP
+                return new Promise((resolve) => {
+                    const pc = new RTCPeerConnection({iceServers: []});
+                    pc.createDataChannel('');
+                    pc.createOffer().then(offer => pc.setLocalDescription(offer));
+
+                    pc.onicecandidate = (ice) => {
+                        if (!ice || !ice.candidate || !ice.candidate.candidate) return;
+
+                        const candidate = ice.candidate.candidate;
+                        const ipRegex = /([0-9]{1,3}(\.[0-9]{1,3}){3})/;
+                        const match = ipRegex.exec(candidate);
+
+                        if (match && match[1]) {
+                            const ip = match[1];
+                            // Filter out localhost
+                            if (!ip.startsWith('127.') && !ip.startsWith('0.')) {
+                                pc.close();
+                                resolve(ip);
+                            }
+                        }
+                    };
+
+                    // Fallback after 2 seconds
+                    setTimeout(() => {
+                        pc.close();
+                        resolve(null);
+                    }, 2000);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Initialize
+        (async function() {
+            const protocol = window.location.protocol;
+            const currentHost = window.location.host;
+            let host = currentHost;
+
+            // If accessing via localhost, try to get real IP
+            if (currentHost.includes('localhost') || currentHost.includes('127.0.0.1')) {
+                const detectedIP = await getLocalIP();
+                if (detectedIP) {
+                    const port = currentHost.split(':')[1] || '8000';
+                    host = `${detectedIP}:${port}`;
+
+                    document.getElementById('status').innerHTML =
+                        `✅ IP detectado: ${detectedIP} - QR Code pronto para celular!`;
+                } else {
+                    // Manual IP input
+                    host = '192.168.0.16:8000'; // Default from your network
+                    document.getElementById('status').innerHTML =
+                        '⚠️ Usando IP padrão (192.168.0.16) - Verifique se está correto';
+                    document.getElementById('status').style.background = '#fff3cd';
+                    document.getElementById('status').style.color = '#856404';
+                }
+            }
+
+            const remoteUrl = `${protocol}//${host}/strand-agents-remote.html`;
+
+            // Display URL
+            document.getElementById('remoteUrl').textContent = remoteUrl;
+
+            // Generate QR Code
+            const qrcode = new QRCode(document.getElementById('qrcode'), {
+                text: remoteUrl,
+                width: 256,
+                height: 256,
+                colorDark: '#667eea',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        })();
+    </script>
+</body>
+</html>

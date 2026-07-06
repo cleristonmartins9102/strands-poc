@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Remoto - Strand Agents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .remote-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #D73A49, #6F42C1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            font-weight: 800;
+        }
+
+        .timer-display {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-display .time {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #D73A49, #6F42C1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .timer-display .label {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .slide-info {
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(215, 58, 73, 0.3);
+        }
+
+        .slide-info .current-slide {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .slide-info .slide-title {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #D73A49 0%, #6F42C1 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(215, 58, 73, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-full {
+            grid-column: 1 / -1;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        .notes {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 20px;
+            border-left: 5px solid #f59e0b;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .notes h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .notes p {
+            color: #78350f;
+            font-size: 1.05em;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #dee2e6;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D73A49 0%, #6F42C1 50%, #005CC5 100%);
+            transition: width 0.3s ease;
+            box-shadow: 0 2px 8px rgba(215, 58, 73, 0.4);
+        }
+
+        @media (max-width: 480px) {
+            .remote-container {
+                padding: 20px;
+            }
+
+            .timer-display .time {
+                font-size: 3em;
+            }
+
+            .slide-info .current-slide {
+                font-size: 2.5em;
+            }
+
+            .btn {
+                padding: 15px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="remote-container">
+        <h1>🎮 Controle Remoto</h1>
+
+        <div class="timer-display">
+            <div class="time" id="timerDisplay">0:00</div>
+            <div class="label">Tempo Decorrido</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="slide-info">
+            <div class="current-slide" id="slideNumber">1 / 7</div>
+            <div class="slide-title" id="slideTitle">Introdução</div>
+        </div>
+
+        <div class="status-bar">
+            <span>⏱️ Target: 5:00</span>
+            <span id="remaining">Restante: 5:00</span>
+        </div>
+
+        <div class="controls-grid">
+            <button class="btn" id="prevBtn" onclick="sendCommand('prev')">
+                ← Anterior
+            </button>
+            <button class="btn" id="nextBtn" onclick="sendCommand('next')">
+                Próximo →
+            </button>
+            <button class="btn btn-full btn-start" onclick="toggleTimer()">
+                <span id="timerBtn">▶️ Iniciar Timer</span>
+            </button>
+            <button class="btn btn-full btn-reset" onclick="resetPresentation()">
+                🔄 Reiniciar
+            </button>
+        </div>
+
+        <div class="notes">
+            <h3>💬 O QUE FALAR AGORA:</h3>
+            <p id="slideNotes">Carregando notas...</p>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let totalSlides = 7;
+        let timerRunning = false;
+        let startTime = 0;
+        let timerInterval;
+        let elapsedSeconds = 0;
+        let lastUpdate = 0;
+
+        const slideData = [
+            {
+                title: 'Introdução',
+                time: 30,
+                notes: '🎯 DIZER: "Strand Agents é um SDK open-source que simplifica o desenvolvimento de agentes AI para produção. Com mais de 6 mil estrelas no GitHub, ele nasceu de sistemas reais dentro da Amazon e já é usado por empresas como Smartsheet e Swisscom."'
+            },
+            {
+                title: 'O Problema',
+                time: 45,
+                notes: '❌ DIZER: "Desenvolver agentes confiáveis é complexo: precisa de muito código boilerplate, falta observabilidade, e prompt engineering sozinho alcança apenas 82% de acurácia. Strand resolve isso reduzindo 40 linhas de setup para apenas 3, com traces automáticos e 100% de acurácia através de steering."'
+            },
+            {
+                title: 'Inovação - Steering',
+                time: 60,
+                notes: '🚀 FOCO PRINCIPAL! DIZER: "A inovação central é o steering: em vez de depender só de prompts, o Strand usa hooks no ciclo de vida do agente. BeforeToolCallEvent valida antes de executar, AfterToolCallEvent aplica steering com feedback estruturado. Isso permite que o agente se recupere de qualquer erro, atingindo 100% de acurácia contra 82% do prompt engineering tradicional."'
+            },
+            {
+                title: 'Arquitetura',
+                time: 60,
+                notes: '🏗️ DIZER: "A arquitetura é completa: agent loop com tool calling, orquestração multi-agent, grounding via MCP, e outputs estruturados. Observabilidade é built-in com traces automáticos e OpenTelemetry. O gerenciamento de contexto inclui summarization e sliding window, com guardrails e interrupts para aprovação humana em ações sensíveis."'
+            },
+            {
+                title: 'Benefícios',
+                time: 45,
+                notes: '💎 DIZER: "Os benefícios são concretos: Eightcap chegou em produção em 10 dias, economizou 5 milhões de dólares reduzindo MTTR de 30 minutos para 45 segundos, e alcançou 100% de acurácia. O framework é agnóstico a modelo e infraestrutura, rodando em Lambda, Kubernetes, ou on-premise."'
+            },
+            {
+                title: 'Tradeoffs',
+                time: 40,
+                notes: '⚖️ DIZER: "Use Strand quando precisa de agentes confiáveis em produção, com observabilidade, validação e orquestração. Evite se está apenas prototipando ou fazendo calls LLM simples. O tradeoff é uma curva de aprendizado de hooks e steering, mas isso compensa pela robustez e controle."'
+            },
+            {
+                title: 'Call to Action',
+                time: 20,
+                notes: '🎯 DIZER: "Strand Agents está pronto para produção: visite strandsagents.com, explore os SDKs Python e TypeScript, e veja exemplos de workflow automation, assistentes de suporte, research agents e operações. O código é open-source e a comunidade está ativa."'
+            }
+        ];
+
+        async function sendCommand(action) {
+            if (action === 'prev' && currentSlide > 0) {
+                currentSlide--;
+            } else if (action === 'next' && currentSlide < totalSlides - 1) {
+                currentSlide++;
+            } else if (action === 'reset') {
+                currentSlide = 0;
+                elapsedSeconds = 0;
+                stopTimer();
+            }
+
+            updateDisplay();
+            await updateServerState(currentSlide);
+        }
+
+        // Update state on server
+        async function updateServerState(slide) {
+            try {
+                await fetch('/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slide, timestamp: Date.now() })
+                });
+                lastUpdate = Date.now();
+            } catch (e) {
+                console.warn('Failed to update state:', e);
+            }
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            timerRunning = true;
+            startTime = Date.now() - (elapsedSeconds * 1000);
+            timerInterval = setInterval(updateTimer, 1000);
+            document.getElementById('timerBtn').textContent = '⏸️ Pausar Timer';
+        }
+
+        function stopTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timerBtn').textContent = '▶️ Continuar Timer';
+        }
+
+        function updateTimer() {
+            elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsedSeconds / 60);
+            const seconds = elapsedSeconds % 60;
+            const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            document.getElementById('timerDisplay').textContent = timeStr;
+
+            // Calculate remaining time
+            const targetSeconds = 5 * 60; // 5 minutes
+            const remaining = Math.max(0, targetSeconds - elapsedSeconds);
+            const remMin = Math.floor(remaining / 60);
+            const remSec = remaining % 60;
+
+            const remainingEl = document.getElementById('remaining');
+            remainingEl.textContent = `Restante: ${remMin}:${remSec.toString().padStart(2, '0')}`;
+
+            // Color coding
+            if (remaining <= 30) {
+                remainingEl.style.color = '#dc3545';
+                remainingEl.style.fontWeight = 'bold';
+            } else if (remaining <= 60) {
+                remainingEl.style.color = '#ffc107';
+                remainingEl.style.fontWeight = 'bold';
+            }
+
+            // Update timer display color
+            const timerDisplay = document.getElementById('timerDisplay');
+            if (elapsedSeconds > 300) { // Over 5 minutes
+                timerDisplay.style.color = '#dc3545';
+            } else if (elapsedSeconds > 270) { // Over 4:30
+                timerDisplay.style.color = '#ffc107';
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('slideNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('slideTitle').textContent = slideData[currentSlide].title;
+            document.getElementById('slideNotes').textContent = slideData[currentSlide].notes;
+
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function resetPresentation() {
+            if (confirm('Reiniciar apresentação?')) {
+                sendCommand('reset');
+            }
+        }
+
+        // Poll server for state changes
+        async function pollServerState() {
+            try {
+                const response = await fetch('/state');
+                const data = await response.json();
+
+                // Only update if timestamp is newer and slide is different
+                if (data.timestamp > lastUpdate && data.slide !== currentSlide) {
+                    lastUpdate = data.timestamp;
+                    currentSlide = data.slide;
+                    updateDisplay();
+                }
+            } catch (e) {
+                console.warn('Failed to poll state:', e);
+            }
+        }
+
+        // Poll every 500ms
+        setInterval(pollServerState, 500);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                sendCommand('prev');
+            } else if (e.key === 'ArrowRight') {
+                sendCommand('next');
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                toggleTimer();
+            } else if (e.key === 'r' || e.key === 'R') {
+                resetPresentation();
+            }
+        });
+
+        // Initialize
+        updateDisplay();
+
+        // Show connection status
+        setTimeout(() => {
+            const status = document.createElement('div');
+            status.style.cssText = 'position: fixed; top: 10px; right: 10px; background: #28a745; color: white; padding: 8px 16px; border-radius: 8px; font-size: 0.9em;';
+            status.textContent = '🟢 Conectado';
+            document.body.appendChild(status);
+
+            setTimeout(() => status.remove(), 3000);
+        }, 500);
+    </script>
+</body>
+</html>
